@@ -1,0 +1,33 @@
+{
+  "name": "web-customer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "install:local": "npm install --package-lock-only --registry=https://registry.npmjs.org/ --no-audit --no-fund && npm ci --registry=https://registry.npmjs.org/ --no-audit --no-fund",
+    "reinstall:local": "rm -rf node_modules package-lock.json && npm install --package-lock-only --registry=https://registry.npmjs.org/ --no-audit --no-fund && npm ci --registry=https://registry.npmjs.org/ --no-audit --no-fund",
+    "build:local": "npm run install:local && npm run build"
+  },
+  "dependencies": {
+    "keycloak-js": "25.0.6",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.30.3"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.28",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "4.7.0",
+    "typescript": "5.9.3",
+    "vite": "5.4.21"
+  },
+  "description": "web-customer isolated frontend with fresh local lockfile generation inside Docker and npm 10.9.2",
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10"
+  }
+}

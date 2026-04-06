@@ -1,0 +1,29 @@
+name: Deploy web-admin
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web-admin/**'
+      - 'deploy/gcp/web-admin/**'
+      - '.github/workflows/deploy-web-admin.yml'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: gcloud auth configure-docker ${{ vars.GCP_REGION }}-docker.pkg.dev --quiet
+      - run: |
+          docker buildx build             -f deploy/gcp/web-admin/Dockerfile.cloudrun             --build-arg VITE_API_BASE='${{ vars.VITE_API_BASE }}'             --build-arg VITE_KEYCLOAK_URL='${{ vars.VITE_KEYCLOAK_URL }}'             --build-arg VITE_KEYCLOAK_REALM='${{ vars.VITE_KEYCLOAK_REALM }}'             --build-arg VITE_KEYCLOAK_CLIENT_ID='${{ vars.ADMIN_CLIENT_ID }}'             -t ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPOSITORY }}/web-admin:${{ github.sha }}             --push .
+      - run: |
+          gcloud run deploy ziza-web-admin             --image ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.ARTIFACT_REPOSITORY }}/web-admin:${{ github.sha }}             --region ${{ vars.GCP_REGION }}             --platform managed             --allow-unauthenticated             --port 8080

@@ -1,0 +1,36 @@
+services:
+  web-customer-prod:
+    build:
+      context: ../..
+      dockerfile: deploy/gcp/web-customer/Dockerfile.cloudrun
+      args:
+        VITE_API_BASE: ${VITE_API_BASE:-http://localhost:8000}
+        VITE_KEYCLOAK_URL: ${VITE_KEYCLOAK_URL:-http://localhost:8080}
+        VITE_KEYCLOAK_REALM: ${VITE_KEYCLOAK_REALM:-ziza}
+        VITE_KEYCLOAK_CLIENT_ID: ${CUSTOMER_CLIENT_ID:-ziza-customer}
+    ports:
+      - "3000:8080"
+
+  web-driver-prod:
+    build:
+      context: ../..
+      dockerfile: deploy/gcp/web-driver/Dockerfile.cloudrun
+      args:
+        VITE_API_BASE: ${VITE_API_BASE:-http://localhost:8000}
+        VITE_KEYCLOAK_URL: ${VITE_KEYCLOAK_URL:-http://localhost:8080}
+        VITE_KEYCLOAK_REALM: ${VITE_KEYCLOAK_REALM:-ziza}
+        VITE_KEYCLOAK_CLIENT_ID: ${DRIVER_CLIENT_ID:-ziza-driver}
+    ports:
+      - "3001:8080"
+
+  web-admin-prod:
+    build:
+      context: ../..
+      dockerfile: deploy/gcp/web-admin/Dockerfile.cloudrun
+      args:
+        VITE_API_BASE: ${VITE_API_BASE:-http://localhost:8000}
+        VITE_KEYCLOAK_URL: ${VITE_KEYCLOAK_URL:-http://localhost:8080}
+        VITE_KEYCLOAK_REALM: ${VITE_KEYCLOAK_REALM:-ziza}
+        VITE_KEYCLOAK_CLIENT_ID: ${ADMIN_CLIENT_ID:-ziza-admin}
+    ports:
+      - "3002:8080"
